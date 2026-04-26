@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Analizador de Competencia Escrita - LOMCE vs LOMLOE</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        label { font-weight: bold; display: block; margin-top: 15px; }
+        textarea { width: 100%; height: 150px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; resize: vertical; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .card { background: #ebf5fb; padding: 15px; border-radius: 6px; border-left: 4px solid #3498db; }
+        input[type="number"] { width: 60px; padding: 5px; }
+        button { background: #27ae60; color: white; border: none; padding: 12px 20px; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 20px; transition: 0.3s; }
+        button:hover { background: #219150; }
+        #resultados { margin-top: 30px; padding: 20px; background: #2c3e50; color: white; border-radius: 8px; display: none; }
+        .stat-item { margin-bottom: 10px; font-family: monospace; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Analizador de Texto Académico</h1>
+    <p>Herramienta de apoyo para el contraste de producciones escritas (LOMCE/LOMLOE).</p>
+
+    <label>Pegar composición del alumno:</label>
+    <textarea id="textoAlumno" placeholder="Introduce aquí el texto a analizar..."></textarea>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Indicadores Gramaticales</h3>
+            <label>Nº Oraciones Complejas:</label>
+            <input type="number" id="subordinadas" value="0">
+            <label>Imprecisiones léxicas:</label>
+            <input type="number" id="imprecisiones" value="0">
+        </div>
+        <div class="card">
+            <h3>Indicadores Discursivos</h3>
+            <label>Marcadores Textuales:</label>
+            <input type="number" id="marcadores" value="0">
+            <label>Rasgos de Oralidad:</label>
+            <input type="number" id="oralidad" value="0">
+        </div>
+    </div>
+
+    <button onclick="analizarTexto()">Generar Informe de Datos</button>
+
+    <div id="resultados">
+        <h2>Resultados del Análisis</h2>
+        <div id="metricas"></div>
+    </div>
+</div>
+
+<script>
+    function analizarTexto() {
+        const texto = document.getElementById('textoAlumno').value;
+        if (!texto.trim()) { alert("Por favor, introduce un texto."); return; }
+
+        // Cálculos básicos cuantitativos
+        const palabras = texto.trim().split(/\s+/);
+        const numPalabras = palabras.length;
+        const palabrasUnicas = new Set(palabras.map(p => p.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,""))).size;
+        
+        // Riqueza léxica (TTR - Type-Token Ratio)
+        const ttr = (palabrasUnicas / numPalabras).toFixed(2);
+
+        // Captura de datos manuales
+        const sub = document.getElementById('subordinadas').value;
+        const marc = document.getElementById('marcadores').value;
+        const oral = document.getElementById('oralidad').value;
+        const impr = document.getElementById('imprecisiones').value;
+
+        // Mostrar resultados
+        const resDiv = document.getElementById('resultados');
+        const metricasDiv = document.getElementById('metricas');
+        resDiv.style.display = 'block';
+
+        metricasDiv.innerHTML = `
+            <div class="stat-item"><strong>Extensión:</strong> ${numPalabras} palabras.</div>
+            <div class="stat-item"><strong>Vocabulario único:</strong> ${palabrasUnicas} términos.</div>
+            <div class="stat-item"><strong>Índice de Riqueza Léxica (TTR):</strong> ${ttr} (Ideal > 0.50)</div>
+            <hr>
+            <div class="stat-item"><strong>Densidad de Marcadores:</strong> ${(marc/numPalabras*100).toFixed(2)}%</div>
+            <div class="stat-item"><strong>Índice de Oralidad:</strong> ${(oral/numPalabras*100).toFixed(2)}% (A mayor %, menor rigor académico)</div>
+            <div class="stat-item"><strong>Complejidad Sintáctica:</strong> ${(sub/numPalabras*10).toFixed(2)} (Puntuación relativa)</div>
+        `;
+    }
+</script>
+
+</body>
+</html>
